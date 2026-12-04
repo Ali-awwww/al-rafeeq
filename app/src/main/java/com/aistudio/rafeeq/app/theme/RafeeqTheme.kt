@@ -29,7 +29,7 @@ object RafeeqColors {
     val Success = Color(0xFF00E5A8)
 }
 
-/** KFGQPC Uthman Taha Naskh, bundled unmodified (see res/font/FONT-LICENSE.md).
+/** KFGQPC Uthman Taha Naskh, bundled unmodified (see docs/FONT-LICENSE.md).
  *  Fallback if the font is ever forbidden: Amiri Quran (SIL OFL 1.1). */
 val QuranFontFamily: FontFamily = FontFamily(
     Font(R.font.kfgqpc_uthman_taha_naskh, FontWeight.Normal),
