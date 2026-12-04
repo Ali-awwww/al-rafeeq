@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الرفيق</string>
+    <string name="widget_next_prayer">الصلاة القادمة</string>
+    <string name="widget_description">يعرض الصلاة القادمة والوقت المتبقي والتاريخ الهجري</string>
+    <string name="channel_prayer">تنبيهات الصلاة</string>
+    <string name="channel_prayer_desc">تنبيهات مواقيت الصلاة والأذان</string>
+    <string name="channel_fasting">تذكير الصيام</string>
+    <string name="channel_fasting_desc">تذكير بصيام الاثنين والخميس ورمضان</string>
+    <string name="channel_audio">تشغيل الصوت</string>
+    <string name="channel_audio_desc">تشغيل الأذان وتلاوة القرآن</string>
+    <string name="notification_next_prayer">الصلاة القادمة</string>
+    <string name="adhan_playing">يُرفع الأذان الآن</string>
+    <string name="quran_playing">تلاوة القرآن</string>
+</resources>
