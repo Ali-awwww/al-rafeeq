@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One coherent Apple-dark theme (spec §5). -->
+    <color name="rafeeq_background">#050816</color>
+    <color name="rafeeq_surface">#0B1224</color>
+    <color name="rafeeq_surface_secondary">#111C35</color>
+    <color name="rafeeq_divider">#23406D</color>
+    <color name="rafeeq_text">#F3F7FF</color>
+    <color name="rafeeq_text_secondary">#A8B7D6</color>
+    <color name="rafeeq_teal">#00F5D4</color>
+    <color name="rafeeq_gold">#E8C547</color>
+    <color name="rafeeq_error">#FF6B6B</color>
+</resources>
