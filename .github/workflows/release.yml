@@ -1,0 +1,92 @@
+name: Android Release
+
+# Builds a signed release APK for Al-Rafiq and publishes it as a GitHub
+# Release. Triggered manually or by pushing a v* tag.
+# Secrets required (repository Settings → Secrets):
+#   RELEASE_KEYSTORE_BASE64 — base64 of the release keystore
+#   RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+#   EXPECTED_CERT_SHA256 — the release cert fingerprint (verified below)
+#   SUPABASE_ANON_KEY, GOOGLE_CLIENT_ID (optional — empty = quiz unconfigured)
+# The keystore is decoded to a temp file and deleted after the build.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
+          ls -la /tmp/release.keystore
+
+      # Fix round: unit tests run BEFORE the build — a failing test must
+      # never produce a signed release (reviewer item 17).
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build release APK (arm64 + armeabi-v7a splits)
+        env:
+          RELEASE_KEYSTORE_PATH: /tmp/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -PSUPABASE_URL="https://jobugefmtkuoboyfhmjq.supabase.co" \
+            -PSUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
+            -PGOOGLE_CLIENT_ID="${{ secrets.GOOGLE_CLIENT_ID }}"
+
+      - name: Verify Room schema artifact (rule A6)
+        run: |
+          ls app/schemas/com.aistudio.rafeeq.app.RafeeqDatabase/1.json || (echo "Room schema 1.json missing (DB version is 1)" && exit 1)
+
+      - name: Verify signing certificate fingerprint
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*arm64-v8a-release.apk | head -1)
+          echo "APK: $APK"
+          FINGERPRINT=$(keytool -printcert -jarfile "$APK" | grep -i "SHA256" | awk '{print $2}')
+          echo "Cert SHA-256: $FINGERPRINT"
+          echo "Expected:     ${{ secrets.EXPECTED_CERT_SHA256 }}"
+          if [ -n "${{ secrets.EXPECTED_CERT_SHA256 }}" ] && [ "$FINGERPRINT" != "${{ secrets.EXPECTED_CERT_SHA256 }}" ]; then
+            echo "ERROR: certificate fingerprint mismatch — refusing to publish"
+            exit 1
+          fi
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*-release.apk dist/
+          ls -la dist/
+          sha256sum dist/*.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true
+          body: |
+            ## ما الجديد
+            <!-- Release notes go here (Arabic). Keep the «ما الجديد» heading. -->
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Delete keystore
+        if: always()
+        run: rm -f /tmp/release.keystore
