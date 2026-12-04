@@ -28,13 +28,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # No "Set up Android SDK" step: the ubuntu-latest runner's
+      # preinstalled Android SDK is used. android-actions/setup-android@v3
+      # fails because it tries to install the removed `tools` package
+      # ("Failed to find package 'tools'", sdkmanager exit code 1).
 
       - name: Decode keystore
         run: |
           echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > /tmp/release.keystore
           ls -la /tmp/release.keystore
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
 
       # Fix round: unit tests run BEFORE the build — a failing test must
       # never produce a signed release (reviewer item 17).
@@ -55,7 +60,7 @@ jobs:
 
       - name: Verify Room schema artifact (rule A6)
         run: |
-          ls app/schemas/com.aistudio.rafeeq.app.RafeeqDatabase/1.json || (echo "Room schema 1.json missing (DB version is 1)" && exit 1)
+          ls app/schemas/com.aistudio.rafeeq.app.data.local.RafeeqDatabase/1.json || (echo "Room schema 1.json missing (DB version is 1)" && exit 1)
 
       - name: Verify signing certificate fingerprint
         run: |
