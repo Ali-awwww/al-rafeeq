@@ -39,6 +39,6 @@
 ## التراخيص
 
 - خط المصحف KFGQPC Uthman Taha Naskh: مضمّن دون تعديل وفق ترخيص المجمع
-  (راجع `app/src/main/res/font/FONT-LICENSE.md`)
+  (راجع `docs/FONT-LICENSE.md`)
 - تسجيل الأذان المضمّن: «The Adhan - Muslim Call to Prayer - Aaqib Azeez»،
-  CC BY-SA 4.0، ويكيميديا كومنز (راجع `app/src/main/res/raw/README-ADHAN.md`)
+  CC BY-SA 4.0، ويكيميديا كومنز (راجع `docs/README-ADHAN.md`)
