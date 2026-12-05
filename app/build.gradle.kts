@@ -89,6 +89,40 @@ android {
 }
 
 dependencies {
+    // Lifecycle family pinned to 2.10.0 (CI run #8 fix, round 8b).
+    // Supabase 3.9.0 requires lifecycle-process 2.11.0, whose
+    // dependencyConstraints upgrade the whole lifecycle family to 2.11.0 —
+    // and lifecycle 2.11.0's -compose AARs declare minCompileSdk 37, which
+    // fails :app:checkDebugAarMetadata against compileSdk 36. A plain
+    // version (or a non-strict constraint) is treated as `require` and
+    // cannot cap a higher version, so every family member is pinned with
+    // strictly("2.10.0"): 2.10.0 is the newest lifecycle whose -compose
+    // AARs declare minCompileSdk 35. compileSdk 37 is not an option (no
+    // platforms;android-37 exists). Keep this list in sync with the
+    // resolved lifecycle family (20 modules, incl. the -android twins).
+    constraints {
+        implementation("androidx.lifecycle:lifecycle-common") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-common-java8") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-livedata") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-livedata-core") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-livedata-core-ktx") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-process") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime-android") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime-compose") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime-compose-android") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime-ktx") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-runtime-ktx-android") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-service") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-android") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-compose") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-compose-android") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-ktx") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate") { version { strictly("2.10.0") } }
+        implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate-android") { version { strictly("2.10.0") } }
+    }
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
