@@ -270,11 +270,15 @@ fun MushafScreen(app: RafeeqApp, onNavigate: (String) -> Unit) {
                                 .weight(1f, fill = false),
                             factory = { ctx ->
                                 WebView(ctx).apply {
-                                    settings.builtInZoomControls = true
-                                    settings.displayZoomControls = false
-                                    settings.useWideViewPort = true
-                                    settings.loadWithOverviewMode = true
-                                    setBackgroundColor(0xFF050816)
+                                    // this.settings: the local `settings`
+                                    // (RafeeqSettings?) shadows WebView.settings
+                                    // inside apply — unqualified `settings`
+                                    // does not compile (fix round 9).
+                                    this.settings.builtInZoomControls = true
+                                    this.settings.displayZoomControls = false
+                                    this.settings.useWideViewPort = true
+                                    this.settings.loadWithOverviewMode = true
+                                    setBackgroundColor(0xFF050816.toInt())
                                     webViewClient = WebViewClient()
                                 }
                             },
