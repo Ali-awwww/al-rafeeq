@@ -45,8 +45,12 @@ data class PageLogEntity(
 data class BookmarkEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val page: Int,
-    val surahNumber: Int?,
-    val ayahNumber: Int?,
+    // A bookmark is fundamentally a PAGE bookmark; surah/ayah are
+    // optional annotations, unknown in the general case (a backup
+    // stores page ints only; a page holds many ayahs, so no single
+    // ayah is derivable from it). Nothing reads these two fields yet.
+    val surahNumber: Int? = null,
+    val ayahNumber: Int? = null,
     val note: String = "",
     val createdAtMillis: Long,
 )
