@@ -39,6 +39,7 @@ android {
                 this.keyAlias = keyAlias
                 this.keyPassword = keyPassword
             }
+            enableV1Signing = true
         }
     }
 
