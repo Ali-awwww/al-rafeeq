@@ -1,7 +1,7 @@
 package com.aistudio.rafeeq.app.quiz
 
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.auth.providers.builtin.Google
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
