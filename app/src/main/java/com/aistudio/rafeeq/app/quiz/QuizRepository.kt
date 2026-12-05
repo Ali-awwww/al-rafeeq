@@ -1,11 +1,15 @@
 package com.aistudio.rafeeq.app.quiz
 
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.channel
+import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -246,13 +250,13 @@ class QuizRepository(val client: SupabaseClient) {
      * is off, the match still progresses (belt and braces).
      */
     fun subscribeToMatch(matchId: String): Flow<MatchRow> = flow {
-        val channel = client.realtime.createChannel("match-$matchId")
+        val channel = client.realtime.channel("match-$matchId") {}
         try {
             val changes = channel.postgresChangeFlow<PostgresAction>(schema = "public") {
                 table = "matches"
                 filter { eq("id", matchId) }
             }
-            channel.join()
+            channel.subscribe()
             changes.collect { action ->
                 if (action is PostgresAction.Update) {
                     runCatching {
